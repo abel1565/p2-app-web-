@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Master PWA</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #ec4899;
+            --accent: #8b5cf6;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --success: #22c55e;
+            --error: #ef4444;
+            --radius: 16px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        h1 {
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        h2 {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        /* Main Container */
+        main {
+            flex: 1;
+            padding: 1.5rem;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: #eef2ff;
+        }
+
+        /* Navigation Grid */
+        .nav-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .nav-item {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .nav-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .nav-title {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--text);
+        }
+
+        /* Game Views */
+        .view {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Inputs */
+        input[type="number"],
+        input[type="text"] {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-family: 'Outfit', sans-serif;
+            margin-bottom: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Feedback */
+        .feedback {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            text-align: center;
+            display: none;
+        }
+
+        .feedback.correct {
+            background-color: #dcfce7;
+            color: #166534;
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background-color: #fee2e2;
+            color: #991b1b;
+            display: block;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        /* Problem Display */
+        .problem-display {
+            font-size: 2rem;
+            font-weight: 800;
+            text-align: center;
+            margin: 2rem 0;
+            color: var(--primary);
+        }
+
+        .problem-text {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .back-btn {
+            background: transparent;
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            position: absolute;
+            left: 1rem;
+            top: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Splash Screen */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+
+        #splash-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Battery Icon */
+        #battery-status {
+            position: absolute;
+            top: 1rem;
+            right: 4rem;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.8);
+            display: none;
+        }
+
+        /* Server View Container */
+        #serverViewContent {
+            margin-top: 1rem;
+            background: #f1f5f9;
+            border-radius: 12px;
+        }
+
+        .notify-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2rem;
+            position: absolute;
+            right: 1rem;
+            top: 1.5rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notify-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <h1 style="font-size: 3rem; margin-bottom: 1rem;">Math Master</h1>
+        <p>Cargando aplicación...</p>
+    </div>
+
+    <header>
+        <div id="battery-status">🔋 --%</div>
+        <button id="backBtn" class="back-btn" style="display: none;">←</button>
+        <h1 id="appTitle">Math Master</h1>
+        <button id="notifyBtn" class="notify-btn">🔔</button>
+    </header>
+
+    <main>
+        <!-- HOME VIEW -->
+        <div id="homeView" class="view active">
+            <div class="nav-grid">
+                <div class="nav-item" onclick="app.startMode('digits')">
+                    <span class="nav-icon">123</span>
+                    <span class="nav-title">Números de 9 Cifras</span>
+                </div>
+                <div class="nav-item" onclick="app.startMode('operations')">
+                    <span class="nav-icon">➕➖</span>
+                    <span class="nav-title">Operaciones Combinadas</span>
+                </div>
+                <div class="nav-item" onclick="app.startMode('problems')">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-title">Problemas</span>
+                </div>
+                <div class="nav-item" onclick="app.loadServerView()">
+                    <span class="nav-icon">ℹ️</span>
+                    <span class="nav-title">Ayuda (Server View)</span>
+                </div>
+            </div>
+            <div id="mathFact"
+                style="margin-top: 2rem; text-align: center; color: var(--text-light); font-style: italic;">
+                Cargando dato curioso...
+            </div>
+        </div>
+
+        <!-- SERVER VIEW -->
+        <div id="serverView" class="view">
+            <div class="card">
+                <div id="serverViewContent">Cargando...</div>
+            </div>
+        </div>
+
+        <!-- GAME VIEW -->
+        <div id="gameView" class="view">
+            <div class="score-board">
+                <span>Aciertos: <span id="score">0</span></span>
+                <span id="modeName">Modo</span>
+            </div>
+
+            <div class="card">
+                <div id="questionContainer">
+                    <!-- Dynamic Content -->
+                </div>
+
+                <input type="number" id="answerInput" placeholder="Tu respuesta..." inputmode="numeric">
+                <button class="btn" onclick="app.checkAnswer()">Comprobar</button>
+                <div id="feedback" class="feedback"></div>
+                <button id="nextBtn" class="btn btn-secondary" style="display: none;"
+                    onclick="app.nextQuestion()">Siguiente</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('SW registered'))
+                    .catch(err => console.log('SW failed', err));
+            });
+        }
+
+        class MathApp {
+            constructor() {
+                this.score = 0;
+                this.currentMode = null;
+                this.currentQuestion = null;
+
+                this.views = {
+                    home: document.getElementById('homeView'),
+                    game: document.getElementById('gameView'),
+                    server: document.getElementById('serverView')
+                };
+
+                this.elements = {
+                    question: document.getElementById('questionContainer'),
+                    input: document.getElementById('answerInput'),
+                    feedback: document.getElementById('feedback'),
+                    nextBtn: document.getElementById('nextBtn'),
+                    score: document.getElementById('score'),
+                    modeName: document.getElementById('modeName'),
+                    backBtn: document.getElementById('backBtn'),
+                    title: document.getElementById('appTitle'),
+                    notifyBtn: document.getElementById('notifyBtn'),
+                    splash: document.getElementById('splash-screen'),
+                    battery: document.getElementById('battery-status'),
+                    serverContent: document.getElementById('serverViewContent'),
+                    mathFact: document.getElementById('mathFact')
+                };
+
+                this.init();
+            }
+
+            init() {
+                // Splash Screen Logic
+                setTimeout(() => {
+                    this.elements.splash.classList.add('hidden');
+                }, 2000);
+
+                // Local Data: Load Score
+                const savedScore = localStorage.getItem('mathMasterScore');
+                if (savedScore) {
+                    this.score = parseInt(savedScore);
+                    this.updateScore();
+                }
+
+                // Remote Data: Fetch Math Fact
+                this.fetchMathFact();
+
+                // Physical: Battery Status
+                this.checkBattery();
+
+                this.elements.backBtn.addEventListener('click', () => this.goHome());
+                this.elements.notifyBtn.addEventListener('click', () => this.handleNotifications());
+
+                // Handle Enter key
+                this.elements.input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        if (this.elements.nextBtn.style.display === 'none') {
+                            this.checkAnswer();
+                        } else {
+                            this.nextQuestion();
+                        }
+                    }
+                });
+            }
+
+            goHome() {
+                this.views.game.classList.remove('active');
+                this.views.server.classList.remove('active');
+                this.views.home.classList.add('active');
+                this.elements.backBtn.style.display = 'none';
+                this.elements.title.textContent = "Math Master";
+            }
+
+            async loadServerView() {
+                this.views.home.classList.remove('active');
+                this.views.server.classList.add('active');
+                this.elements.backBtn.style.display = 'block';
+                this.elements.title.textContent = "Ayuda";
+
+                try {
+                    const res = await fetch('./help.html');
+                    const html = await res.text();
+                    this.elements.serverContent.innerHTML = html;
+                } catch (e) {
+                    this.elements.serverContent.innerHTML = "<p>Error cargando vista del servidor.</p>";
+                }
+            }
+
+            async fetchMathFact() {
+                try {
+                    const res = await fetch('http://numbersapi.com/random/math');
+                    const text = await res.text();
+                    this.elements.mathFact.textContent = "💡 Dato curioso: " + text;
+                } catch (e) {
+                    this.elements.mathFact.textContent = "💡 Dato curioso: Los números son infinitos.";
+                }
+            }
+
+            async checkBattery() {
+                if ('getBattery' in navigator) {
+                    const battery = await navigator.getBattery();
+                    const updateBattery = () => {
+                        this.elements.battery.textContent = `🔋 ${Math.round(battery.level * 100)}%`;
+                        this.elements.battery.style.display = battery.level < 0.2 ? 'block' : 'none';
+                    };
+                    updateBattery();
+                    battery.addEventListener('levelchange', updateBattery);
+                }
+            }
+
+            startMode(mode) {
+                this.currentMode = mode;
+                this.score = 0;
+                this.updateScore();
+
+                this.views.home.classList.remove('active');
+                this.views.game.classList.add('active');
+                this.elements.backBtn.style.display = 'block';
+
+                const titles = {
+                    'digits': 'Números Grandes',
+                    'operations': 'Operaciones',
+                    'problems': 'Problemas'
+                };
+                this.elements.modeName.textContent = titles[mode];
+                this.elements.title.textContent = titles[mode];
+
+                this.nextQuestion();
+            }
+
+            updateScore() {
+                this.elements.score.textContent = this.score;
+                localStorage.setItem('mathMasterScore', this.score);
+            }
+
+            generateQuestion() {
+                switch (this.currentMode) {
+                    case 'digits': return this.generateDigitsQuestion();
+                    case 'operations': return this.generateOperationsQuestion();
+                    case 'problems': return this.generateWordProblem();
+                }
+            }
+
+            generateDigitsQuestion() {
+                // Generate a number up to 9 digits (100,000,000 to 999,999,999)
+                const num = Math.floor(Math.random() * 900000000) + 100000000;
+                // Pick a random digit position to ask about (0=ones, 1=tens, etc)
+                const pos = Math.floor(Math.random() * 9);
+                const posNames = ['unidades', 'decenas', 'centenas', 'unidades de millar', 'decenas de millar', 'centenas de millar', 'unidades de millón', 'decenas de millón', 'centenas de millón'];
+
+                const numStr = num.toString();
+                // The digit at 'pos' (from right) corresponds to index length-1-pos
+                const digitIndex = numStr.length - 1 - pos;
+                const correctDigit = parseInt(numStr[digitIndex]);
+                const placeValue = correctDigit * Math.pow(10, pos);
+
+                // 50% chance: Ask for the digit itself, or its value
+                const type = Math.random() > 0.5 ? 'digit' : 'value';
+
+                if (type === 'digit') {
+                    return {
+                        html: `<div class="problem-display">${num.toLocaleString()}</div>
+                               <div class="problem-text">¿Qué dígito ocupa el lugar de las <strong>${posNames[pos]}</strong>?</div>`,
+                        answer: correctDigit
+                    };
+                } else {
+                    return {
+                        html: `<div class="problem-display">${num.toLocaleString()}</div>
+                               <div class="problem-text">¿Cuál es el valor del dígito <strong>${correctDigit}</strong> en la posición de las ${posNames[pos]}?</div>`,
+                        answer: placeValue
+                    };
+                }
+            }
+
+            generateOperationsQuestion() {
+                // Combined operations: (a op b) op c
+                const ops = ['+', '-', '*'];
+                const a = Math.floor(Math.random() * 20) + 1;
+                const b = Math.floor(Math.random() * 20) + 1;
+                const c = Math.floor(Math.random() * 10) + 1;
+
+                const op1 = ops[Math.floor(Math.random() * 3)];
+                const op2 = ops[Math.floor(Math.random() * 2)]; // Keep it simple, mostly + and - for second op to avoid huge numbers
+
+                let expr, ans;
+
+                // Ensure positive results and integers
+                // Template: (A op1 B) op2 C
+
+                // Helper to eval safely
+                const calc = (x, y, op) => {
+                    if (op === '+') return x + y;
+                    if (op === '-') return x - y;
+                    if (op === '*') return x * y;
+                };
+
+                let res1 = calc(a, b, op1);
+                let res2 = calc(res1, c, op2);
+
+                // Retry if negative
+                if (res2 < 0) return this.generateOperationsQuestion();
+
+                const opSymbols = { '+': '+', '-': '-', '*': '×' };
+
+                return {
+                    html: `<div class="problem-display">(${a} ${opSymbols[op1]} ${b}) ${opSymbols[op2]} ${c}</div>`,
+                    answer: res2
+                };
+            }
+
+            generateWordProblem() {
+                const templates = [
+                    {
+                        text: "Una fábrica produce {n1} juguetes al día. Si trabaja {n2} días, ¿cuántos juguetes produce en total?",
+                        calc: (n1, n2) => n1 * n2,
+                        range1: [1000, 5000],
+                        range2: [5, 30]
+                    },
+                    {
+                        text: "En un estadio hay {n1} asientos. Si se han vendido {n2} entradas, ¿cuántos asientos quedan libres?",
+                        calc: (n1, n2) => n1 - n2,
+                        range1: [50000, 90000],
+                        range2: [10000, 40000]
+                    },
+                    {
+                        text: "Juan tiene {n1} ahorrados. Su abuela le da {n2} y luego se gasta {n3} en un videojuego. ¿Cuánto dinero le queda?",
+                        calc: (n1, n2, n3) => n1 + n2 - n3,
+                        range1: [50, 200],
+                        range2: [20, 100],
+                        range3: [30, 60]
+                    }
+                ];
+
+                const t = templates[Math.floor(Math.random() * templates.length)];
+
+                const r = (min, max) => Math.floor(Math.random() * (max - min)) + min;
+
+                const n1 = r(...t.range1);
+                const n2 = r(...t.range2);
+                const n3 = t.range3 ? r(...t.range3) : 0;
+
+                let questionText = t.text.replace('{n1}', n1.toLocaleString())
+                    .replace('{n2}', n2.toLocaleString())
+                    .replace('{n3}', n3.toLocaleString());
+
+                return {
+                    html: `<div class="problem-text">${questionText}</div>`,
+                    answer: t.calc(n1, n2, n3)
+                };
+            }
+
+            nextQuestion() {
+                this.currentQuestion = this.generateQuestion();
+                this.elements.question.innerHTML = this.currentQuestion.html;
+                this.elements.input.value = '';
+                this.elements.input.focus();
+                this.elements.feedback.style.display = 'none';
+                this.elements.nextBtn.style.display = 'none';
+                this.elements.feedback.className = 'feedback';
+            }
+
+            checkAnswer() {
+                if (!this.elements.input.value) return;
+
+                const userAns = parseInt(this.elements.input.value.replace(/,/g, '').replace(/\./g, '')); // Handle separators if user types them
+                const correctAns = this.currentQuestion.answer;
+
+                if (userAns === correctAns) {
+                    this.elements.feedback.textContent = "¡Correcto! 🎉";
+                    this.elements.feedback.classList.add('correct');
+                    this.score += 10;
+                    this.updateScore();
+                    this.elements.nextBtn.style.display = 'inline-block';
+                } else {
+                    this.elements.feedback.textContent = `Incorrecto. La respuesta era ${correctAns}`;
+                    this.elements.feedback.classList.add('incorrect');
+                    this.elements.nextBtn.style.display = 'inline-block';
+
+                    // Physical: Vibration
+                    if ('vibrate' in navigator) {
+                        navigator.vibrate(200);
+                    }
+                }
+            }
+
+            async handleNotifications() {
+                if (!('Notification' in window)) {
+                    alert('Este navegador no soporta notificaciones.');
+                    return;
+                }
+
+                if (Notification.permission === 'granted') {
+                    this.scheduleTestNotification();
+                } else if (Notification.permission !== 'denied') {
+                    const permission = await Notification.requestPermission();
+                    if (permission === 'granted') {
+                        this.scheduleTestNotification();
+                    }
+                } else {
+                    alert('Has bloqueado las notificaciones. Habilítalas en la configuración de tu navegador.');
+                }
+            }
+
+            scheduleTestNotification() {
+                alert('¡Genial! Recibirás una notificación de prueba en 3 segundos (si sales de la app).');
+                setTimeout(() => {
+                    if (navigator.serviceWorker.controller) {
+                        navigator.serviceWorker.ready.then(registration => {
+                            registration.showNotification('Math Master', {
+                                body: '¡Sigue practicando para ser el mejor! 🚀',
+                                icon: 'https://cdn-icons-png.flaticon.com/512/3771/3771518.png',
+                                vibrate: [200, 100, 200]
+                            });
+                        });
+                    } else {
+                        // Fallback if SW not ready or not supported
+                        new Notification('Math Master', {
+                            body: '¡Sigue practicando para ser el mejor! 🚀',
+                            icon: 'https://cdn-icons-png.flaticon.com/512/3771/3771518.png'
+                        });
+                    }
+                }, 3000);
+            }
+        }
+
+        const app = new MathApp();
+    </script>
+</body>
+
+</html>
